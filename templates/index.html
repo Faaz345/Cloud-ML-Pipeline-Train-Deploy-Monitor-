@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML Ops Studio | Production AI Pipeline</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(12px); }
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #0f172a; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen flex">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-slate-900 border-r border-slate-800 flex flex-col fixed h-full transition-all duration-300">
+        <div class="p-6 flex items-center gap-3">
+            <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                <i class="fas fa-rocket text-white text-sm"></i>
+            </div>
+            <span class="text-lg font-bold tracking-tight text-white">ML Ops Studio</span>
+        </div>
+
+        <nav class="flex-1 px-4 py-4 space-y-1">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider px-3 mb-4">Main Menu</div>
+            <a href="#" onclick="showView('data-view', this)" class="nav-item active flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800 group">
+                <i class="fas fa-database w-5 text-center group-hover:text-indigo-400"></i>
+                <span class="text-sm font-medium">Data Ingestion</span>
+            </a>
+            <a href="#" onclick="showView('train-view', this)" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800 group">
+                <i class="fas fa-brain w-5 text-center group-hover:text-indigo-400"></i>
+                <span class="text-sm font-medium">Model Training</span>
+            </a>
+            <a href="#" onclick="showView('infer-view', this)" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800 group">
+                <i class="fas fa-bolt w-5 text-center group-hover:text-indigo-400"></i>
+                <span class="text-sm font-medium">Inference</span>
+            </a>
+            <a href="#" onclick="showView('logs-view', this)" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800 group">
+                <i class="fas fa-list w-5 text-center group-hover:text-indigo-400"></i>
+                <span class="text-sm font-medium">Monitoring Logs</span>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-slate-800">
+            <div class="flex items-center gap-3 p-2 rounded-lg bg-slate-800/50 border border-slate-700">
+                <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold">AD</div>
+                <div class="flex-1 overflow-hidden">
+                    <p class="text-xs font-medium text-white truncate">Admin User</p>
+                    <p class="text-[10px] text-slate-500 truncate">System Administrator</p>
+                </div>
+                <i class="fas fa-cog text-slate-500 text-xs cursor-pointer hover:text-white"></i>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 ml-64 flex flex-col h-screen overflow-hidden">
+        <!-- Top Navbar -->
+        <header class="h-16 border-b border-slate-800 flex items-center justify-between px-8 glass sticky top-0 z-10">
+            <div class="flex items-center gap-4">
+                <h1 class="text-sm font-semibold text-white tracking-wide">Production AI Pipeline</h1>
+                <div class="h-4 w-px bg-slate-700"></div>
+                <span id="current-view-name" class="text-xs text-slate-400 font-medium uppercase tracking-widest">Data Ingestion</span>
+            </div>
+            <div class="flex items-center gap-6">
+                <div id="system-status" class="flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-tighter border border-slate-700 bg-slate-800 text-slate-400">
+                    <span class="w-2 h-2 rounded-full bg-slate-500 animate-pulse"></span>
+                    Initializing...
+                </div>
+                <div class="flex items-center gap-2 text-xs text-slate-400">
+                    <i class="far fa-calendar-alt"></i>
+                    <span id="current-date">Apr 21, 2026</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="flex-1 overflow-y-auto p-8 custom-scrollbar">
+            <div class="max-w-6xl mx-auto">
+                
+                <!-- DATA VIEW -->
+                <section id="data-view" class="view-section active space-y-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">Data Ingestion</h2>
+                            <p class="text-slate-400 text-sm">Upload your CSV datasets to begin the pipeline.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-8 transition-all hover:border-slate-700 shadow-xl">
+                            <div class="flex items-center gap-3 mb-6">
+                                <div class="p-2 bg-indigo-500/10 rounded-lg">
+                                    <i class="fas fa-cloud-upload-alt text-indigo-400"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-white">Upload Dataset</h3>
+                            </div>
+                            
+                            <div id="dropzone" class="border-2 border-dashed border-slate-700 rounded-xl p-12 text-center hover:border-indigo-500/50 hover:bg-indigo-500/5 transition-all cursor-pointer group">
+                                <input type="file" id="datasetFile" accept=".csv" class="hidden">
+                                <div class="flex flex-col items-center gap-4">
+                                    <div class="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                        <i class="fas fa-file-csv text-2xl text-slate-500 group-hover:text-indigo-400"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-white font-medium">Click to upload or drag and drop</p>
+                                        <p class="text-slate-500 text-xs mt-1">CSV files only (max 50MB)</p>
+                                    </div>
+                                    <button class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg transition-colors" onclick="document.getElementById('datasetFile').click()">
+                                        Select File
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="uploadResult" class="mt-4 text-sm text-center min-h-[20px]"></div>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-xl">
+                            <div class="flex items-center gap-3 mb-6">
+                                <div class="p-2 bg-emerald-500/10 rounded-lg">
+                                    <i class="fas fa-info-circle text-emerald-400"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-white">System State</h3>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="p-4 rounded-xl bg-slate-800/50 border border-slate-700">
+                                    <p class="text-xs text-slate-500 uppercase font-bold mb-1">Current Dataset</p>
+                                    <p id="dataStatus" class="text-sm text-slate-300 truncate font-medium italic">No dataset uploaded yet.</p>
+                                </div>
+                                <div class="p-4 rounded-xl bg-slate-800/50 border border-slate-700">
+                                    <p class="text-xs text-slate-500 uppercase font-bold mb-1">Integration</p>
+                                    <p class="text-sm text-emerald-400 font-medium flex items-center gap-2">
+                                        <i class="fas fa-check-circle"></i> Cloud Storage Active
+                                    </p>
+                                </div>
+                            </div>
+                            <button class="w-full mt-6 py-2 text-xs text-slate-400 hover:text-white transition-colors font-medium" onclick="uploadDataset()">
+                                <i class="fas fa-arrow-up mr-2"></i> Process Upload
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TRAIN VIEW -->
+                <section id="train-view" class="view-section space-y-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">Model Training</h2>
+                            <p class="text-slate-400 text-sm">Fine-tune and train your AI model using ingested data.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-8 transition-all hover:border-slate-700 shadow-xl">
+                            <div class="flex items-center gap-3 mb-6">
+                                <div class="p-2 bg-violet-500/10 rounded-lg">
+                                    <i class="fas fa-cog text-violet-400"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-white">Training Pipeline</h3>
+                            </div>
+                            
+                            <div class="p-6 rounded-xl bg-slate-800/30 border border-slate-700 mb-6">
+                                <p class="text-sm text-slate-400 leading-relaxed">
+                                    The training process uses a Random Forest Regressor optimized for your dataset features. 
+                                    Click "Start Training" to trigger the cloud compute instance.
+                                </p>
+                            </div>
+
+                            <button id="trainBtn" onclick="trainModel()" class="group relative px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold transition-all shadow-lg shadow-indigo-600/20 flex items-center gap-3">
+                                <i class="fas fa-play text-xs group-hover:scale-110 transition-transform"></i>
+                                Start Training Process
+                            </button>
+
+                            <div id="trainProgress" class="mt-8 hidden space-y-3">
+                                <div class="flex justify-between text-xs font-medium">
+                                    <span class="text-slate-400">Computing gradients and optimizing...</span>
+                                    <span id="progressPercent" class="text-indigo-400">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                                    <div id="progressBar" class="bg-indigo-500 h-full w-0 transition-all duration-300 ease-out shadow-[0_0_10px_rgba(99,102,241,0.5)]"></div>
+                                </div>
+                            </div>
+
+                            <div id="trainResult" class="mt-8"></div>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-xl">
+                            <div class="flex items-center gap-3 mb-6">
+                                <div class="p-2 bg-amber-500/10 rounded-lg">
+                                    <i class="fas fa-chart-line text-amber-400"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-white">Model Metrics</h3>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="p-4 rounded-xl bg-slate-800/50 border border-slate-700 text-center">
+                                    <p class="text-xs text-slate-500 uppercase font-bold mb-1">Accuracy Score</p>
+                                    <p id="metricAccuracy" class="text-3xl font-bold text-white">--</p>
+                                </div>
+                                <div class="p-4 rounded-xl bg-slate-800/50 border border-slate-700 text-center">
+                                    <p class="text-xs text-slate-500 uppercase font-bold mb-1">Active Version</p>
+                                    <p id="metricVersion" class="text-xl font-semibold text-slate-300">None</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- INFERENCE VIEW -->
+                <section id="infer-view" class="view-section space-y-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">Live Inference</h2>
+                            <p class="text-slate-400 text-sm">Predict outcomes in real-time using the deployed model.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-1 bg-slate-900 border border-slate-800 rounded-2xl p-8 transition-all hover:border-slate-700 shadow-xl">
+                            <div class="flex items-center gap-3 mb-6">
+                                <div class="p-2 bg-sky-500/10 rounded-lg">
+                                    <i class="fas fa-wand-magic-sparkles text-sky-400"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-white">Prediction Input</h3>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="text-xs font-bold text-slate-500 uppercase mb-2 block">Features (Comma Separated)</label>
+                                    <input type="text" id="featuresInput" placeholder="5.1, 3.5, 1.4, 0.2" 
+                                           class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all placeholder:text-slate-600">
+                                </div>
+                                <button onclick="predict()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold transition-all shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2">
+                                    <i class="fas fa-bolt text-xs"></i>
+                                    Execute Prediction
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-2 flex flex-col justify-center">
+                            <div id="predictResult" class="hidden bg-gradient-to-br from-indigo-600 to-violet-700 rounded-3xl p-12 text-center shadow-2xl shadow-indigo-500/20 animate-fadeIn">
+                                <p class="text-indigo-200 text-xs font-bold uppercase tracking-widest mb-4">Prediction Result</p>
+                                <h3 id="predValue" class="text-8xl font-black text-white mb-6 tracking-tighter">0.0</h3>
+                                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-xs text-white font-medium">
+                                    <i class="fas fa-cube"></i>
+                                    <span id="predModel">Using Model: v1</span>
+                                </div>
+                            </div>
+                            <div id="predictPlaceholder" class="border-2 border-dashed border-slate-800 rounded-3xl p-12 text-center text-slate-600">
+                                <i class="fas fa-microchip text-4xl mb-4 block opacity-20"></i>
+                                <p class="text-sm font-medium">Enter features and run prediction to see the result here.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- LOGS VIEW -->
+                <section id="logs-view" class="view-section space-y-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">Monitoring Logs</h2>
+                            <p class="text-slate-400 text-sm">Audit trail of all inference requests and model outputs.</p>
+                        </div>
+                        <button onclick="fetchLogs()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-semibold transition-all border border-slate-700 flex items-center gap-2">
+                            <i class="fas fa-sync-alt"></i> Refresh Logs
+                        </button>
+                    </div>
+                    
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-800/50 border-b border-slate-800">
+                                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Timestamp</th>
+                                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Input Vector</th>
+                                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">Output Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logsBody" class="divide-y divide-slate-800">
+                                    <tr>
+                                        <td colspan="3" class="px-6 py-12 text-center text-slate-600 text-sm italic">
+                                            <i class="fas fa-folder-open block text-2xl mb-2 opacity-20"></i>
+                                            No logs available in the system.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = "http://localhost:8000";
+
+        function showView(viewId, element) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => {
+                n.classList.remove('active', 'text-white', 'bg-slate-800');
+                n.classList.add('text-slate-400');
+            });
+            
+            document.getElementById(viewId).classList.add('active');
+            element.classList.add('active', 'text-white', 'bg-slate-800');
+            element.classList.remove('text-slate-400');
+            document.getElementById('current-view-name').innerText = element.innerText.trim();
+        }
+
+        async function updateSystemStatus() {
+            try {
+                const res = await fetch(`${API_BASE}/models`);
+                const data = await res.json();
+                const statusEl = document.getElementById('system-status');
+                
+                if (data.count > 0) {
+                    statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Model Ready`;
+                    statusEl.className = "flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-tighter border border-emerald-500/30 bg-emerald-500/10 text-emerald-400";
+                } else {
+                    statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> No Model Trained`;
+                    statusEl.className = "flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-tighter border border-amber-500/30 bg-amber-500/10 text-amber-400";
+                }
+            } catch (e) {
+                document.getElementById('system-status').innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> Offline`;
+                document.getElementById('system-status').className = "flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-tighter border border-red-500/30 bg-red-500/10 text-red-400";
+            }
+        }
+
+        async function uploadDataset() {
+            const fileInput = document.getElementById('datasetFile');
+            if (!fileInput.files[0]) return alert("Please select a file");
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            try {
+                const res = await fetch(`${API_BASE}/upload-dataset`, { method: 'POST', body: formData });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Upload failed");
+
+                document.getElementById('uploadResult').innerHTML = `<div class="flex items-center justify-center gap-2 text-emerald-400 font-medium"><i class="fas fa-check-circle"></i> ${data.message}</div>`;
+                document.getElementById('dataStatus').innerText = data.filename;
+                updateSystemStatus();
+            } catch (e) {
+                document.getElementById('uploadResult').innerHTML = `<div class="flex items-center justify-center gap-2 text-red-400 font-medium"><i class="fas fa-exclamation-circle"></i> ${e.message}</div>`;
+            }
+        }
+
+        async function trainModel() {
+            const btn = document.getElementById('trainBtn');
+            const progress = document.getElementById('trainProgress');
+            const bar = document.getElementById('progressBar');
+            const percentText = document.getElementById('progressPercent');
+            const resultEl = document.getElementById('trainResult');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            progress.classList.remove('hidden');
+            resultEl.innerHTML = "";
+
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 90) clearInterval(interval);
+                width += 5;
+                bar.style.width = width + "%";
+                percentText.innerText = width + "%";
+            }, 200);
+
+            try {
+                const res = await fetch(`${API_BASE}/train-model`, { method: 'POST' });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Training failed");
+
+                clearInterval(interval);
+                bar.style.width = "100%";
+                percentText.innerText = "100%";
+
+                resultEl.innerHTML = `
+                    <div class="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-6 animate-fadeIn">
+                        <div class="w-12 h-12 bg-emerald-500 rounded-full flex items-center justify-center text-white text-xl shadow-lg shadow-emerald-500/20">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-emerald-400 font-bold">Training Complete</h4>
+                            <p class="text-slate-400 text-sm">Model deployed successfully to production.</p>
+                        </div>
+                        <div class="ml-auto text-right">
+                            <p class="text-xs text-slate-500 uppercase font-bold">Accuracy</p>
+                            <p class="text-2xl font-black text-emerald-400">${(data.accuracy * 100).toFixed(2)}%</p>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('metricAccuracy').innerText = (data.accuracy * 100).toFixed(2) + "%";
+                document.getElementById('metricVersion').innerText = "v" + data.model_version;
+                updateSystemStatus();
+            } catch (e) {
+                clearInterval(interval);
+                resultEl.innerHTML = `<div class="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm font-medium flex items-center gap-2"><i class="fas fa-exclamation-triangle"></i> ${e.message}</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                setTimeout(() => { 
+                    progress.classList.add('hidden'); 
+                    bar.style.width = "0%";
+                    percentText.innerText = "0%";
+                }, 5000);
+            }
+        }
+
+        async function predict() {
+            const input = document.getElementById('featuresInput').value;
+            if (!input) return alert("Please enter features");
+
+            const features = input.split(',').map(v => parseFloat(v.trim()));
+            if (features.some(isNaN)) return alert("Please enter valid numbers");
+
+            try {
+                const res = await fetch(`${API_BASE}/predict`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ features })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Prediction failed");
+
+                document.getElementById('predictPlaceholder').classList.add('hidden');
+                const card = document.getElementById('predictResult');
+                card.classList.remove('hidden');
+                document.getElementById('predValue').innerText = data.prediction;
+                document.getElementById('predModel').innerText = `Using Model: ${data.model_used}`;
+            } catch (e) {
+                alert(`❌ ${e.message}`);
+            }
+        }
+
+        async function fetchLogs() {
+            try {
+                const res = await fetch(`${API_BASE}/logs`);
+                const data = await res.json();
+                const body = document.getElementById('logsBody');
+
+                if (data.logs.length === 0) {
+                    body.innerHTML = '<tr><td colspan="3" class="px-6 py-12 text-center text-slate-600 text-sm italic"><i class="fas fa-folder-open block text-2xl mb-2 opacity-20"></i> No logs available in the system.</td></tr>';
+                    return;
+                }
+
+                body.innerHTML = data.logs.map(log => `
+                    <tr class="hover:bg-slate-800/30 transition-colors group">
+                        <td class="px-6 py-4 text-xs text-slate-500 font-mono">${log.timestamp.replace('T', ' ').substring(0, 19)}</td>
+                        <td class="px-6 py-4 text-xs text-slate-400 font-mono">[${log.input.join(', ')}]</td>
+                        <td class="px-6 py-4 text-xs text-right">
+                            <span class="px-2 py-1 rounded bg-indigo-500/10 text-indigo-400 font-bold border border-indigo-500/20">
+                                ${log.output}
+                            </span>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                alert("Failed to fetch logs");
+            }
+        }
+
+        // Initialize
+        document.getElementById('current-date').innerText = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        updateSystemStatus();
+        fetchLogs();
+
+        // Drag and drop setup
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('datasetFile');
+
+        dropzone.addEventListener('click', () => fileInput.click());
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('border-indigo-500', 'bg-indigo-500/5');
+        });
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('border-indigo-500', 'bg-indigo-500/5');
+        });
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('border-indigo-500', 'bg-indigo-500/5');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                fileInput.files = e.dataTransfer.files;
+                uploadDataset();
+            }
+        });
+    </script>
+</body>
+</html>
